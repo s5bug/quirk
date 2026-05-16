@@ -1,7 +1,7 @@
 // use qiskit_rs::{QiskitError, QuantumCircuit};
 
-use std::str::FromStr;
 use egui::Ui;
+use std::str::FromStr;
 
 #[derive(serde::Deserialize, serde::Serialize)]
 pub struct VisualCircuit {
@@ -13,14 +13,14 @@ impl Default for VisualCircuit {
     fn default() -> Self {
         VisualCircuit {
             num_rows: 1,
-            columns: vec![]
+            columns: vec![],
         }
     }
 }
 
 #[derive(serde::Deserialize, serde::Serialize)]
 pub struct VisualColumn {
-    pub gates: Vec<Option<Box<dyn VisualGate>>>
+    pub gates: Vec<Option<Box<dyn VisualGate>>>,
 }
 
 #[typetag::serde(tag = "type")]
@@ -36,7 +36,9 @@ pub trait VisualGate {
 }
 
 #[derive(serde::Deserialize, serde::Serialize)]
-pub struct Rx { pub theta: f64 }
+pub struct Rx {
+    pub theta: f64,
+}
 
 #[typetag::serde]
 impl VisualGate for Rx {
@@ -57,11 +59,11 @@ impl VisualGate for Rx {
                     ui.label("Rx(");
 
                     let mut text = self.theta.to_string();
-                    let response =
-                        egui::TextEdit::singleline(&mut text)
-                            .desired_width(0f32)
-                            .clip_text(false)
-                            .show(ui).response;
+                    let response = egui::TextEdit::singleline(&mut text)
+                        .desired_width(0f32)
+                        .clip_text(false)
+                        .show(ui)
+                        .response;
                     if response.changed() {
                         if let Ok(new_theta) = f64::from_str(&text) {
                             self.theta = new_theta;
@@ -82,7 +84,7 @@ impl VisualGate for Rx {
 
 pub trait VisualGateFactory {
     type Parameters; // TODO trait bound for rendering parameters
-    type Gate : VisualGate;
+    type Gate: VisualGate;
 
     fn create(params: Self::Parameters) -> Self::Gate;
     fn show(ui: &mut egui::Ui) -> ();
